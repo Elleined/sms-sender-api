@@ -50,6 +50,14 @@ tasks.withType(JavaCompile).configureEach {
     }
 }
 
+tasks.named('bootJar') {
+    archiveFileName = "${project.name}.jar"
+}
+
+tasks.named('jar') {
+    enabled = false
+}
+
 tasks.named('test') {
     useJUnitPlatform()
 }

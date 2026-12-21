@@ -13,6 +13,7 @@ services:
       - TZ=${TZ:-Asia/Manila}
       - JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75.0
       - PORT=${PORT:?PORT is required}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
       - TWILIO_ID=${TWILIO_ID:?TWILIO_ID is required}
       - TWILIO_AUTH_TOKEN=${TWILIO_AUTH_TOKEN:?TWILIO_AUTH_TOKEN is required}
       - TWILIO_NUMBER=${TWILIO_NUMBER:?TWILIO_NUMBER is required}
@@ -33,7 +34,7 @@ services:
         max-size: "10m"
         max-file: "5"
     healthcheck:
-      test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:${PORT}/api/v1/tssa/actuator/health" ]
+      test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:${PORT}/api/v2/ssa/actuator/health" ]
       interval: 30s
       timeout: 10s
       retries: 3
