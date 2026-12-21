@@ -10,7 +10,7 @@ pipeline {
             steps {
                 echo "Cloning Twilio SMS Sender API from Github. Please Wait..."
                 git branch: 'main',
-                    url: 'https://github.com/Elleined/twilio-sms-sender-api'
+                    url: 'https://github.com/Elleined/sms-sender-api'
                 echo "Cloning Twilio SMS Sender API from Github. Success!"
             }
         }
@@ -18,7 +18,7 @@ pipeline {
         stage("Create Docker Image") {
             steps {
                 echo "Creating docker image. Please Wait..."
-                sh 'docker build -t elleined/twilio-sms-sender-api:latest .'
+                sh 'docker build -t elleined/sms-sender-api:latest .'
                 echo "Creating docker image. Success!"
             }
         }
@@ -34,7 +34,7 @@ pipeline {
         stage("Push docker image to DockerHub") {
             steps {
                 echo "Pushing docker image to DockerHub. Please Wait..."
-                sh 'docker push elleined/twilio-sms-sender-api:latest'
+                sh 'docker push elleined/sms-sender-api:latest'
                 echo "Pushing docker image to DockerHub. Success!"
             }
         }

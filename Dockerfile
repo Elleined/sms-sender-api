@@ -1,10 +1,12 @@
-FROM jelastic/maven:3.9.5-openjdk-21 AS build
+FROM eclipse-temurin:25-jdk-alpine AS build
 WORKDIR /app
-COPY pom.xml .
+COPY gradlew .
+COPY gradle ./gradle
+COPY build.gradle settings.gradle gradle.properties ./
 COPY src ./src
-RUN mvn clean install -DskipTests
+RUN chmod +x gradlew && ./gradlew bootJar -x test --no-daemon
 
-FROM alpine/java:21-jdk
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
-COPY --from=build /app/target/*.jar .
-CMD ["java", "-jar", "twilio-sms-sender-api.jar"]
+COPY --from=build /app/build/libs/sms-sender-api.jar .
+CMD ["java", "-jar", "sms-sender-api.jar"]

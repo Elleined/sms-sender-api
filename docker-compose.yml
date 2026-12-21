@@ -1,7 +1,7 @@
 version: "3.8"
 services:
   twilio_sms_sender_api:
-    image: elleined/twilio-sms-sender-api:latest
+    image: elleined/sms-sender-api:latest
     container_name: twilio_sms_sender_api
     env_file:
       - .env
