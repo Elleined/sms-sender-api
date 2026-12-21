@@ -25,8 +25,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.5'
-    implementation "com.twilio.sdk:twilio:10.4.1"
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.10.2'
+    implementation "com.twilio.sdk:twilio:10.9.2"
 
     errorprone "com.uber.nullaway:nullaway:0.14.4"
     errorprone "com.google.errorprone:error_prone_core:2.54.0"
