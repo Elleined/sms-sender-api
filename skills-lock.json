@@ -27,13 +27,6 @@
       "skillPath": "skills/springboot-security/SKILL.md",
       "source": "affaan-m/ECC",
       "sourceType": "github"
-    },
-    "standardizing-spring-boot-repo": {
-      "commit": "ad6294241e102dec8ba42dc2796637a742be529a",
-      "computedHash": "0d16fbfc5482cfd867fff5ff5613309033dbcdab4fdbec165f26b6d0177dbf75",
-      "skillPath": "skills/standardizing-spring-boot-repo/SKILL.md",
-      "source": "Elleined/ai-skills",
-      "sourceType": "github"
     }
   },
   "version": 2

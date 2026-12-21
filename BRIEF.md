@@ -2,7 +2,7 @@
 
 ## Purpose & Scope
 
-`sms-sender-api` is a minimal Spring Boot REST microservice that sends SMS messages through the Twilio Java SDK. It exposes a single outbound send endpoint plus Spring Boot Actuator health/info endpoints. It has no database, no authentication layer of its own, and no OpenAPI/Swagger UI.
+`sms-sender-api` is a minimal Spring Boot REST microservice that sends SMS messages through the Twilio Java SDK. It exposes a single outbound send endpoint, Spring Boot Actuator health/info endpoints, and Springdoc OpenAPI/Swagger UI in development. It has no database and no authentication layer of its own.
 
 ## Core Flow & Endpoints
 
@@ -23,4 +23,3 @@
 - **Dev:** Port `8090`, `LOG_LEVEL=DEBUG`, run `SMSSenderAPIApplication` from IDE with `deployment/dev/.env` loaded.
 - **Prod:** Port `8091`, `LOG_LEVEL=INFO`, run via `deployment/prod/docker-compose.yml` with `deployment/prod/.env`.
 - **Required env vars:** `TWILIO_ID`, `TWILIO_AUTH_TOKEN`, `TWILIO_NUMBER` (plus `PORT` in prod).
-- **Known gotcha:** `Dockerfile` is currently a multi-stage build that copies `gradlew`, `gradle/`, `build.gradle`, `settings.gradle`, `gradle.properties`, and `src/`, while `.dockerignore` excludes everything except `!/build/libs/sms-sender-api.jar` (align `Dockerfile` to copy the pre-built JAR before running `docker build` in CI).

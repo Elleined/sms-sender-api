@@ -1,14 +1,14 @@
 # SMS Sender API
 
-A lightweight **Java 25** / **Spring Boot 3.5** REST API for sending SMS messages via the **Twilio SDK**.
+A lightweight **Java 25** / **Spring Boot 4.2** REST API for sending SMS messages via the **Twilio SDK**.
 
 ## Tech Stack
 
 - **Runtime:** Java 25 (Eclipse Temurin, Virtual Threads enabled)
-- **Framework:** Spring Boot 3.5.16 (`spring-boot-starter-web`, `spring-boot-starter-validation`, `spring-boot-starter-actuator`)
+- **Framework:** Spring Boot 4.2.0 (`spring-boot-starter-webmvc`, `spring-boot-starter-validation`, `spring-boot-starter-actuator`)
 - **Build Tool:** Gradle 9.9.4 (Groovy DSL, via `./gradlew`)
 - **Messaging SDK:** Twilio Java SDK 10.4.1
-- **API Docs:** Springdoc OpenAPI Starter WebMVC UI 2.8.5
+- **API Docs:** Springdoc OpenAPI Starter WebMVC UI 3.3.0
 - **Static Analysis:** Error Prone 4.4.0 (`error_prone_core` 2.54.0) + NullAway 0.14.4 (JSpecify mode)
 - **Containerization:** Docker & Docker Compose
 - **CI/CD:** GitHub Actions & Dependabot
