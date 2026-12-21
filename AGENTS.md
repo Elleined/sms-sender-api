@@ -23,7 +23,7 @@ Note: On Windows, `JAVA_HOME` must point to the JDK 25 root directory (not `\bin
 - Use constructor injection (`SMSController` → `SMSService`).
 - Request DTOs use Java records with Jakarta Bean Validation (`@Valid`, `@NotNull`).
 - Do not add unused Spring properties (e.g., Eureka, Springdoc, datasource) without adding their corresponding dependencies.
-- Keep context path `/api/v1/tssa` aligned across `src/main/resources/application.properties` and `deployment/prod/docker-compose.yml` healthcheck.
+- Keep context path `/api/v2/ssa` aligned across `src/main/resources/application.properties` and `deployment/prod/docker-compose.yml` healthcheck.
 
 ## Security & Environment Invariants
 

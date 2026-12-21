@@ -76,6 +76,54 @@ sms-sender-api/
 | `UID` | Host user ID for non-root execution | `1000` |
 | `GID` | Host group ID for non-root execution | `1000` |
 
+### How to Generate & Obtain `.env` Values
+
+1. **Create a `.env` file from the template**
+   - **Development:**
+     - macOS / Linux: `cp deployment/dev/.env.example deployment/dev/.env`
+     - Windows (PowerShell): `Copy-Item deployment/dev/.env.example deployment/dev/.env`
+   - **Production:**
+     - macOS / Linux: `cp deployment/prod/.env.example deployment/prod/.env`
+     - Windows (PowerShell): `Copy-Item deployment/prod/.env.example deployment/prod/.env`
+
+2. **Create or sign in to a Twilio account**
+   - Go to [console.twilio.com](https://console.twilio.com) and sign in (or sign up for a free trial account).
+
+3. **Get `TWILIO_ID` (Account SID) and `TWILIO_AUTH_TOKEN`**
+   - Open the **Twilio Console Dashboard**.
+   - Under the **Account Info** panel, copy:
+     - **Account SID** (starts with `AC...`) → paste into `TWILIO_ID=<account-sid>`
+     - **Auth Token** (click the eye icon or **Show** to reveal it) → paste into `TWILIO_AUTH_TOKEN=<auth-token>`
+   - **Security tip:** Keep `TWILIO_AUTH_TOKEN` secret. Never commit `.env` to Git. For production, consider rotating tokens periodically via **Account** → **API keys & tokens**.
+
+4. **Get `TWILIO_NUMBER` (Sender Phone Number)**
+   - In the Twilio Console left sidebar, navigate to **Phone Numbers** → **Manage** → **Buy a number** (or **Active numbers** if you already own one).
+   - Select a number that supports **SMS** capabilities and complete the setup.
+     - *Trial accounts:* You can claim one free trial number directly from the dashboard (**Get a Twilio phone number**). Note that trial accounts can only send SMS to **Verified Caller IDs** (**Phone Numbers** → **Manage** → **Verified Caller IDs**).
+   - Copy the number in **E.164 format** (with `+` and country code, no spaces or dashes, e.g., `+15551234567`) → paste into `TWILIO_NUMBER=+15551234567`.
+
+5. **Set `PORT` and `LOG_LEVEL`**
+   - **Development (`deployment/dev/.env`):** Keep `PORT=8090` and `LOG_LEVEL=DEBUG`.
+   - **Production (`deployment/prod/.env`):** Keep `PORT=8091` (or change to another free host port) and `LOG_LEVEL=INFO`.
+
+6. **Configure Docker Compose variables (Production only)**
+   - **`UID` and `GID`:** Run the following on the deployment host and copy the printed numbers:
+     ```bash
+     id -u   # set as UID
+     id -g   # set as GID
+     ```
+     *(On Windows/Docker Desktop, the defaults `UID=1000` and `GID=1000` work fine.)*
+   - **`IMAGE_TAG`:** Keep `latest` to track the newest `main` build, or pin a specific tag if you push versioned tags.
+   - **`CONTAINER_NAME` / `NETWORK_NAME`:** Keep defaults (`sms-sender-api`, `prod-ssa-network`) unless running multiple instances on the same host.
+   - **`TZ`:** Set to your preferred IANA timezone (default: `Asia/Manila`).
+
+7. **Verify no placeholder values remain**
+   - Make sure none of `TWILIO_ID`, `TWILIO_AUTH_TOKEN`, or `TWILIO_NUMBER` still contain `<your-...>` placeholders.
+   - Confirm `.env` is ignored by Git:
+     ```bash
+     git check-ignore -v deployment/dev/.env deployment/prod/.env
+     ```
+
 ## Setup & Running in Development Mode
 
 1. Copy the development environment template:
@@ -91,7 +139,7 @@ sms-sender-api/
 3. Run `SMSSenderAPIApplication` from your IDE with `deployment/dev/.env` loaded in your Run Configuration environment variables.
 4. Verify the service is healthy:
    ```bash
-   curl http://localhost:8090/api/v1/tssa/actuator/health
+   curl http://localhost:8090/api/v2/ssa/actuator/health
    ```
    Expected response:
    ```json
@@ -123,7 +171,7 @@ sms-sender-api/
    ```
 5. Verify the production health check:
    ```bash
-   curl http://localhost:8091/api/v1/tssa/actuator/health
+   curl http://localhost:8091/api/v2/ssa/actuator/health
    ```
    Expected response:
    ```json

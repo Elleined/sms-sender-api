@@ -20,6 +20,7 @@ Convert a Maven-based Spring Boot 3.x project (typically Java 17/21) to **Gradle
 | Lombok | **1.18.48** | Minimum for Java 25 is `1.18.40`; older versions fail compilation |
 | Error Prone Plugin | **4.4.0** | `id 'net.ltgt.errorprone' version '4.4.0'` with `error_prone_core:2.54.0` |
 | NullAway | **0.14.4** | `com.uber.nullaway:nullaway:0.14.4` (JSpecify mode enabled, disabled on tests) |
+| Springdoc OpenAPI | **2.8.x** (Boot 3.5) / **3.3.0** (Boot 4.x) | `3.3.0` requires Spring Boot 4.x; use `2.8.x` (e.g., `2.8.5`) on Spring Boot 3.5.x |
 
 ## Procedure
 
@@ -80,6 +81,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    // Spring Boot 3.5.x uses 2.8.x; upgrade to 3.3.0 only when moving to Spring Boot 4.x
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.5'
 
     compileOnly "org.projectlombok:lombok:${lombokVersion}"
     annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
@@ -204,4 +207,5 @@ Only after `clean build` passes, delete `pom.xml`, `mvnw`, `mvnw.cmd`, and `.mvn
 | Lombok compilation error on Java 25 | Lombok `< 1.18.40` lacks Java 25 support | Upgrade Lombok to `1.18.48` in both `compileOnly` and `annotationProcessor` |
 | `:test FAILED` — *did not discover any tests to execute* | Gradle 9 fails when test sources exist with no `@Test` methods | Set `failOnNoDiscoveredTests = false` in `tasks.named('test')` until real tests are added |
 | `spring-boot-starter-webmvc` not found | That starter rename is Spring Boot **4.x** only | Keep `spring-boot-starter-web` on Spring Boot 3.5.x |
+| Springdoc `3.3.0` crashes on startup | `springdoc-openapi` `3.x` requires Spring Boot **4.x** | Use `2.8.x` (e.g., `2.8.5`) on Spring Boot 3.5.x; switch to `3.3.0` after upgrading to Boot 4.x |
 | Follow-up upgrade needed | Spring Boot 3.5.x OSS support ended June 2026 | Note this when reporting completion so the next step (Boot 4.x) is clear |

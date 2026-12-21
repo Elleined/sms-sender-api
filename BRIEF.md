@@ -6,10 +6,10 @@
 
 ## Core Flow & Endpoints
 
-- **Base context path:** `/api/v1/tssa`
-- **`POST /api/v1/tssa/send`** — Accepts a validated `SMSRequest` JSON payload (`receiverNumber`, `body`), delegates to `SMSService.send(...)`, calls Twilio `Message.creator(...)`, logs the delivery status, and returns a confirmation string.
-- **`GET /api/v1/tssa/actuator/health`** — Exposed health check (with full details) used by Docker Compose and uptime monitoring.
-- **`GET /api/v1/tssa/actuator/info`** — Read-only application info endpoint.
+- **Base context path:** `/api/v2/ssa`
+- **`POST /api/v2/ssa/send`** — Accepts a validated `SMSRequest` JSON payload (`receiverNumber`, `body`), delegates to `SMSService.send(...)`, calls Twilio `Message.creator(...)`, logs the delivery status, and returns a confirmation string.
+- **`GET /api/v2/ssa/actuator/health`** — Exposed health check (with full details) used by Docker Compose and uptime monitoring.
+- **`GET /api/v2/ssa/actuator/info`** — Read-only application info endpoint.
 
 ## Key Design Decisions
 
