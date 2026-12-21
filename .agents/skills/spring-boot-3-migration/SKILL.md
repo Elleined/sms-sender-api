@@ -27,7 +27,7 @@ Convert a Maven-based Spring Boot 3.x project (typically Java 17/21) to **Gradle
 - Read `pom.xml`, `Dockerfile`, `.gitignore`, and check `src/test/` for whether `@Test` methods exist.
 - Check `java -version`, `$env:JAVA_HOME`, and cached Gradle distributions (e.g., `~/.gradle/wrapper/dists`).
 - Confirm `JAVA_HOME` points to the JDK root directory, **not** its `bin/` subdirectory.
-- Confirm which dependencies should stay pinned vs. bumped (e.g., SDK versions like Twilio).
+- Confirm which dependencies should stay pinned vs. bumped.
 
 ### 2. Create Groovy DSL Gradle files
 Create these at the repository root:
@@ -96,7 +96,7 @@ import net.ltgt.gradle.errorprone.CheckSeverity
 tasks.withType(JavaCompile).configureEach {
     options.errorprone {
         check("NullAway", CheckSeverity.ERROR)
-        option("NullAway:AnnotatedPackages", "<base-package>") // e.g., com.elleined
+        option("NullAway:AnnotatedPackages", "<base-package>")
         option("NullAway:JSpecifyMode", "true")
     }
     // Include to disable NullAway on test code
@@ -185,8 +185,11 @@ Only after `clean build` passes, delete `pom.xml`, `mvnw`, `mvnw.cmd`, and `.mvn
 5. Create `.github/workflows/ci.yml` following [`.github/workflows/ci.yml`](https://github.com/Elleined/file-server-api/blob/main/.github/workflows/ci.yml), updating the workflow name and Docker Hub image tag to match the current project name.
 6. If `docker-compose.yml` exists at the repository root, move it to `deployment/prod/docker-compose.yml` and update it:
    - Remove the deprecated `version:` field.
-   - Rename the SMSService, image, container name, and network references to match the current project name (e.g., rename `twilio-sms-sender-api` / `twilio_sms_sender_api` to `sms-sender-api`).
-   - Follow the production hardening structure from [`deployment/prod/docker-compose.yaml`](https://github.com/Elleined/file-server-api/blob/main/deployment/prod/docker-compose.yaml) (restart policy, non-root `user`, `read_only`, `no-new-privileges`, `cap_drop: ALL`, `tmpfs`, resource limits, log rotation, and actuator `healthcheck`), keeping only the environment variables and volumes that apply to the SMSService.
+   - Rename the service, image, container name, and network references to match the current project name.
+   - Follow the production hardening structure from [`deployment/prod/docker-compose.yaml`](https://github.com/Elleined/file-server-api/blob/main/deployment/prod/docker-compose.yaml) (restart policy, non-root `user`, `read_only`, `no-new-privileges`, `cap_drop: ALL`, `tmpfs`, resource limits, log rotation, and actuator `healthcheck`), keeping only the environment variables and volumes that apply to the service.
+7. Refactor `src/main/resources/application.properties` to match the repository's section structure and Boot 3.5.x actuator properties (`management.endpoints.access.default=read_only`, `${PORT:<default>}`, `${LOG_LEVEL:DEBUG}`), keeping only sections that apply to the service:
+   - Without database: [`email-sender-api/src/main/resources/application.properties`](https://github.com/Elleined/email-sender-api/blob/main/src/main/resources/application.properties)
+   - With database: [`philippine-location-api/src/main/resources/application.properties`](https://github.com/Elleined/philippine-location-api/blob/main/src/main/resources/application.properties)
 
 ## Source-Level Changes
 - Remove the Lombok dependency from `build.gradle` (including `lombokVersion`, `compileOnly`, and `annotationProcessor` entries).
