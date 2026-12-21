@@ -13,9 +13,9 @@ services:
       - TZ=${TZ:-Asia/Manila}
       - JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75.0
       - PORT=${PORT:?PORT is required}
-      - SID=${SID:?SID is required}
-      - AUTH_TOKEN=${AUTH_TOKEN:?AUTH_TOKEN is required}
-      - NUMBER=${NUMBER:?NUMBER is required}
+      - TWILIO_ID=${TWILIO_ID:?TWILIO_ID is required}
+      - TWILIO_AUTH_TOKEN=${TWILIO_AUTH_TOKEN:?TWILIO_AUTH_TOKEN is required}
+      - TWILIO_NUMBER=${TWILIO_NUMBER:?TWILIO_NUMBER is required}
     ports:
       - "${PORT}:${PORT}"
     networks:
