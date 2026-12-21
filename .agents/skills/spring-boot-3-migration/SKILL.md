@@ -153,6 +153,19 @@ build/
 ### 6. Remove Maven files
 Only after `clean build` passes, delete `pom.xml`, `mvnw`, `mvnw.cmd`, and `.mvn/`.
 
+### 7. Restructure deployment and CI files
+1. Create a `deployment/` folder with `dev/` and `prod/` subfolders:
+   - `deployment/dev/`: If a root `.env` file exists, create `deployment/dev/.env.example` with anonymized placeholder values.
+   - `deployment/prod/`: If a root `.env` file exists, create `deployment/prod/.env.example` with anonymized placeholder values.
+2. Delete `Jenkinsfile` from the repository root if present.
+3. Create an empty `.dockerignore` file at the repository root (do not populate it yet).
+4. Delete the root `.env` file only after confirming its anonymized `.env.example` copy exists in `deployment/dev/` or `deployment/prod/`.
+5. Create an empty `.github/workflows/ci.yml` file (do not populate it yet).
+6. If `docker-compose.yml` exists at the repository root, move it to `deployment/prod/docker-compose.yml` and update it:
+   - Remove the deprecated `version:` field.
+   - Rename the service, image, container name, and network references to match the current project name (e.g., rename `twilio-sms-sender-api` / `twilio_sms_sender_api` to `sms-sender-api`).
+   - Follow the production hardening structure from [`deployment/prod/docker-compose.yaml`](https://github.com/Elleined/file-server-api/blob/main/deployment/prod/docker-compose.yaml) (restart policy, non-root `user`, `read_only`, `no-new-privileges`, `cap_drop: ALL`, `tmpfs`, resource limits, log rotation, and actuator `healthcheck`), keeping only the environment variables and volumes that apply to the service.
+
 ## Common Gotchas
 
 | Symptom | Cause | Fix |
