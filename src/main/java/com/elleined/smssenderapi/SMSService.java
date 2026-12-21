@@ -14,9 +14,9 @@ public class SMSService {
 
     private final PhoneNumber twilioNumber;
 
-    public SMSService(@Value("${TWILIO_ID}") String sid,
-                      @Value("${TWILIO_AUTH_TOKEN}") String authToken,
-                      @Value("${TWILIO_NUMBER}") String twilioNumber) {
+    public SMSService(@Value("${twilio.account.sid}") String sid,
+                      @Value("${twilio.account.auth_token}") String authToken,
+                      @Value("${twilio.number}") String twilioNumber) {
         this.twilioNumber = new PhoneNumber(twilioNumber);
         Twilio.init(sid, authToken);
     }
