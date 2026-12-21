@@ -8,6 +8,7 @@ A lightweight **Java 25** / **Spring Boot 3.5** REST API for sending SMS message
 - **Framework:** Spring Boot 3.5.16 (`spring-boot-starter-web`, `spring-boot-starter-validation`, `spring-boot-starter-actuator`)
 - **Build Tool:** Gradle 9.9.4 (Groovy DSL, via `./gradlew`)
 - **Messaging SDK:** Twilio Java SDK 10.4.1
+- **API Docs:** Springdoc OpenAPI Starter WebMVC UI 2.8.5
 - **Static Analysis:** Error Prone 4.4.0 (`error_prone_core` 2.54.0) + NullAway 0.14.4 (JSpecify mode)
 - **Containerization:** Docker & Docker Compose
 - **CI/CD:** GitHub Actions & Dependabot
@@ -64,6 +65,7 @@ sms-sender-api/
 | `TWILIO_ID` | Twilio Account SID | — | `<your-twilio-account-sid>` | Yes |
 | `TWILIO_AUTH_TOKEN` | Twilio Auth Token | — | `<your-twilio-auth-token>` | Yes |
 | `TWILIO_NUMBER` | Twilio sender phone number (E.164 format) | — | `<your-twilio-phone-number>` | Yes |
+| `SPRING_OPENAPI_ENABLED` | Enable/disable Swagger UI and OpenAPI docs | `true` | `false` | No |
 
 ### Docker Compose Variables (Production)
 
@@ -78,51 +80,16 @@ sms-sender-api/
 
 ### How to Generate & Obtain `.env` Values
 
-1. **Create a `.env` file from the template**
-   - **Development:**
-     - macOS / Linux: `cp deployment/dev/.env.example deployment/dev/.env`
-     - Windows (PowerShell): `Copy-Item deployment/dev/.env.example deployment/dev/.env`
-   - **Production:**
-     - macOS / Linux: `cp deployment/prod/.env.example deployment/prod/.env`
-     - Windows (PowerShell): `Copy-Item deployment/prod/.env.example deployment/prod/.env`
-
-2. **Create or sign in to a Twilio account**
-   - Go to [console.twilio.com](https://console.twilio.com) and sign in (or sign up for a free trial account).
-
-3. **Get `TWILIO_ID` (Account SID) and `TWILIO_AUTH_TOKEN`**
-   - Open the **Twilio Console Dashboard**.
-   - Under the **Account Info** panel, copy:
-     - **Account SID** (starts with `AC...`) → paste into `TWILIO_ID=<account-sid>`
-     - **Auth Token** (click the eye icon or **Show** to reveal it) → paste into `TWILIO_AUTH_TOKEN=<auth-token>`
-   - **Security tip:** Keep `TWILIO_AUTH_TOKEN` secret. Never commit `.env` to Git. For production, consider rotating tokens periodically via **Account** → **API keys & tokens**.
-
-4. **Get `TWILIO_NUMBER` (Sender Phone Number)**
-   - In the Twilio Console left sidebar, navigate to **Phone Numbers** → **Manage** → **Buy a number** (or **Active numbers** if you already own one).
-   - Select a number that supports **SMS** capabilities and complete the setup.
-     - *Trial accounts:* You can claim one free trial number directly from the dashboard (**Get a Twilio phone number**). Note that trial accounts can only send SMS to **Verified Caller IDs** (**Phone Numbers** → **Manage** → **Verified Caller IDs**).
-   - Copy the number in **E.164 format** (with `+` and country code, no spaces or dashes, e.g., `+15551234567`) → paste into `TWILIO_NUMBER=+15551234567`.
-
-5. **Set `PORT` and `LOG_LEVEL`**
-   - **Development (`deployment/dev/.env`):** Keep `PORT=8090` and `LOG_LEVEL=DEBUG`.
-   - **Production (`deployment/prod/.env`):** Keep `PORT=8091` (or change to another free host port) and `LOG_LEVEL=INFO`.
-
-6. **Configure Docker Compose variables (Production only)**
-   - **`UID` and `GID`:** Run the following on the deployment host and copy the printed numbers:
-     ```bash
-     id -u   # set as UID
-     id -g   # set as GID
-     ```
-     *(On Windows/Docker Desktop, the defaults `UID=1000` and `GID=1000` work fine.)*
-   - **`IMAGE_TAG`:** Keep `latest` to track the newest `main` build, or pin a specific tag if you push versioned tags.
-   - **`CONTAINER_NAME` / `NETWORK_NAME`:** Keep defaults (`sms-sender-api`, `prod-ssa-network`) unless running multiple instances on the same host.
-   - **`TZ`:** Set to your preferred IANA timezone (default: `Asia/Manila`).
-
-7. **Verify no placeholder values remain**
-   - Make sure none of `TWILIO_ID`, `TWILIO_AUTH_TOKEN`, or `TWILIO_NUMBER` still contain `<your-...>` placeholders.
-   - Confirm `.env` is ignored by Git:
-     ```bash
-     git check-ignore -v deployment/dev/.env deployment/prod/.env
-     ```
+1. **Sign in to Twilio Console:** Go to [console.twilio.com](https://console.twilio.com) and sign in (or create a free trial account).
+2. **Copy `TWILIO_ID` and `TWILIO_AUTH_TOKEN`:** From the **Dashboard** → **Account Info** panel, copy **Account SID** (`AC...`) into `TWILIO_ID` and reveal/copy **Auth Token** into `TWILIO_AUTH_TOKEN`. Never commit these values; rotate tokens periodically under **Account** → **API keys & tokens**.
+3. **Get `TWILIO_NUMBER` (Sender Phone Number):**
+   - **New / trial accounts:** Claim the free trial number from the Console dashboard (**Get a Twilio phone number**). Trial accounts can only send SMS to verified recipient numbers.
+   - **Existing / upgraded accounts:** Go to **Phone Numbers** → **Manage** → **Active numbers** to reuse an owned SMS-capable number, or **Buy a number** to purchase a new one. *(If a trial account has no free number left or expired credit, upgrade the account to a paid balance before buying a number.)*
+   - Copy the number in **E.164 format** (e.g., `+15551234567`) into `TWILIO_NUMBER`.
+4. **Add a Verified Caller ID (required for trial accounts):**
+   - Go to **Phone Numbers** → **Manage** → **Verified Caller IDs** → **Add a new Caller ID**.
+   - Enter the recipient phone number you want to test with (in E.164 format), choose SMS or voice verification, and enter the verification code sent to that phone.
+   - *(Upgraded/paid accounts can send SMS to any valid number without adding it as a Verified Caller ID.)*
 
 ## Setup & Running in Development Mode
 
@@ -188,6 +155,10 @@ sms-sender-api/
   ```bash
   docker compose pull && docker compose up -d
   ```
+
+## Access API Endpoints Easily
+
+- **Swagger UI (Development):** http://localhost:8090/api/v2/ssa/swagger-ui/index.html
 
 ---
 
