@@ -16,7 +16,7 @@ public class SMSController {
     }
 
     @PostMapping
-    public String message(@Valid @RequestBody SMSRequest smsRequest) {
-        return smsService.send(smsRequest);
+    public void message(@Valid @RequestBody SMSRequest smsRequest) {
+        smsService.send(smsRequest);
     }
 }

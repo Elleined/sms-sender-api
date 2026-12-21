@@ -9,9 +9,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(SMSController.class)
@@ -24,9 +22,8 @@ class SMSControllerTest {
     private SMSService smsService;
 
     @Test
-    void messageReturnsServiceResponseWhenRequestIsValid() throws Exception {
+    void messageReturnsOkAndDelegatesToServiceWhenRequestIsValid() throws Exception {
         SMSRequest expected = new SMSRequest("+15551234567", "Hello");
-        when(smsService.send(expected)).thenReturn("SMS Sent successfully to +15551234567");
 
         mockMvc.perform(post("/send")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -36,8 +33,7 @@ class SMSControllerTest {
                                   "body": "Hello"
                                 }
                                 """))
-                .andExpect(status().isOk())
-                .andExpect(content().string("SMS Sent successfully to +15551234567"));
+                .andExpect(status().isOk());
 
         verify(smsService).send(expected);
     }

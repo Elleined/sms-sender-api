@@ -7,16 +7,16 @@ import com.twilio.type.PhoneNumber;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class SMSServiceTest {
 
     @Test
-    void sendCreatesMessageViaTwilioAndReturnsConfirmation() {
+    void sendCreatesMessageViaTwilio() {
         MessageCreator creator = mock(MessageCreator.class);
         Message message = mock(Message.class);
         when(creator.create()).thenReturn(message);
@@ -31,10 +31,11 @@ class SMSServiceTest {
             )).thenReturn(creator);
 
             SMSService service = new SMSService("AC_TEST_SID", "TEST_AUTH_TOKEN", "+15551234567");
-            String result = service.send(new SMSRequest("+15557654321", "Test body"));
+            service.send(new SMSRequest("+15557654321", "Test body"));
 
             twilioMock.verify(() -> Twilio.init("AC_TEST_SID", "TEST_AUTH_TOKEN"));
-            assertThat(result).isEqualTo("SMS Sent successfully to +15557654321");
+            verify(creator).create();
+            verify(message).getStatus();
         }
     }
 }
