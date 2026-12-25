@@ -33,7 +33,7 @@ class SMSControllerTest {
                                   "body": "Hello"
                                 }
                                 """))
-                .andExpect(status().isOk());
+                .andExpect(status().isAccepted());
 
         verify(smsService).send(expected);
     }
@@ -61,6 +61,74 @@ class SMSControllerTest {
                                   "receiverNumber": "+15551234567"
                                 }
                                 """))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(smsService);
+    }
+
+    @Test
+    void messageReturnsBadRequestWhenPayloadIsEmptyObject() throws Exception {
+        // Arrange
+        String emptyJsonPayload = "{}";
+
+        // Act & Assert
+        mockMvc.perform(post("/send")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(emptyJsonPayload))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(smsService);
+    }
+
+    @Test
+    void messageReturnsBadRequestWhenRequestBodyIsMalformedJson() throws Exception {
+        // Arrange
+        String malformedPayload = """
+                { "receiverNumber": "+15551234567", "body":
+                """;
+
+        // Act & Assert
+        mockMvc.perform(post("/send")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(malformedPayload))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(smsService);
+    }
+
+    @Test
+    void messageReturnsBadRequestWhenReceiverNumberIsNotE164() throws Exception {
+        // Arrange
+        String invalidNumberPayload = """
+                {
+                  "receiverNumber": "09171234567",
+                  "body": "Hello"
+                }
+                """;
+
+        // Act & Assert
+        mockMvc.perform(post("/send")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidNumberPayload))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(smsService);
+    }
+
+    @Test
+    void messageReturnsBadRequestWhenBodyIsBlank() throws Exception {
+        // Arrange
+        String blankBodyPayload = """
+                {
+                  "receiverNumber": "+15551234567",
+                  "body": "   "
+                }
+                """;
+
+        // Act & Assert
+        mockMvc.perform(post("/send")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(blankBodyPayload))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(smsService);

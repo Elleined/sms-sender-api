@@ -1,6 +1,7 @@
 package com.elleined.smssenderapi;
 
-import com.twilio.Twilio;
+import com.twilio.exception.ApiException;
+import com.twilio.http.TwilioRestClient;
 import com.twilio.rest.api.v2010.account.Message;
 import com.twilio.type.PhoneNumber;
 import org.slf4j.Logger;
@@ -13,19 +14,24 @@ import org.springframework.stereotype.Service;
 public class SMSService {
     private static final Logger log = LoggerFactory.getLogger(SMSService.class);
 
+    private final TwilioRestClient twilioRestClient;
     private final PhoneNumber twilioNumber;
 
-    public SMSService(@Value("${twilio.account.sid}") String sid,
-                      @Value("${twilio.account.auth_token}") String authToken,
+    public SMSService(TwilioRestClient twilioRestClient,
                       @Value("${twilio.number}") String twilioNumber) {
+        this.twilioRestClient = twilioRestClient;
         this.twilioNumber = new PhoneNumber(twilioNumber);
-        Twilio.init(sid, authToken);
     }
 
     @Async
     public void send(SMSRequest smsRequest) {
         PhoneNumber receiver = new PhoneNumber(smsRequest.receiverNumber());
-        Message message = Message.creator(receiver, twilioNumber, smsRequest.body()).create();
-        log.info("{} SMS sent successfully to {}", message.getStatus(), receiver);
+        try {
+            Message message = Message.creator(receiver, twilioNumber, smsRequest.body()).create(twilioRestClient);
+            log.info("SMS {} queued with status {}", message.getSid(), message.getStatus());
+        } catch (ApiException ex) {
+            log.error("Failed to send SMS via Twilio (code={}, status={}): {}",
+                    ex.getCode(), ex.getStatusCode(), ex.getMessage(), ex);
+        }
     }
 }
