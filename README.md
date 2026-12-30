@@ -5,7 +5,7 @@ A lightweight **Java 25** / **Spring Boot 4.2** REST API for sending SMS message
 ## Tech Stack
 
 - **Runtime:** Java 25 (Eclipse Temurin, Virtual Threads enabled)
-- **Framework:** Spring Boot 4.2.0 (`spring-boot-starter-webmvc`, `spring-boot-starter-validation`, `spring-boot-starter-actuator`)
+- **Framework:** Spring Boot 4.2.1 (`spring-boot-starter-webmvc`, `spring-boot-starter-validation`, `spring-boot-starter-actuator`)
 - **Build Tool:** Gradle 9.9.4 (Groovy DSL, via `./gradlew`)
 - **Messaging SDK:** Twilio Java SDK 10.9.2
 - **API Docs:** Springdoc OpenAPI Starter WebMVC UI 3.3.0
@@ -72,6 +72,7 @@ sms-sender-api/
 | `PORT` | HTTP server port | `8090` | `8091` | Yes (prod) |
 | `LOG_LEVEL` | Log level for `com.elleined.smssenderapi` | `DEBUG` | `INFO` | No |
 | `ALLOWED_ORIGINS` | Comma-separated CORS origins (no spaces) | `http://localhost:3000,...` | `https://your-frontend.example.com` | Yes (prod) |
+| `HEALTH_SHOW_DETAILS` | Actuator health details visibility | `always` | `never` | No |
 | `TWILIO_ID` | Twilio Account SID | — | `<your-twilio-account-sid>` | Yes |
 | `TWILIO_AUTH_TOKEN` | Twilio Auth Token | — | `<your-twilio-auth-token>` | Yes |
 | `TWILIO_NUMBER` | Twilio sender phone number (E.164 format) | — | `<your-twilio-phone-number>` | Yes |

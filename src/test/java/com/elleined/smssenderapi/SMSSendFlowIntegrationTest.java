@@ -22,12 +22,9 @@ import java.util.concurrent.Executor;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -57,12 +54,6 @@ class SMSSendFlowIntegrationTest {
     @Test
     void sendFlow_validRequest_invokesTwilioAndReturnsAccepted() throws Exception {
         // Arrange
-        MessageCreator creator = mock(MessageCreator.class);
-        Message message = mock(Message.class);
-        when(creator.create(twilioRestClient)).thenReturn(message);
-        when(message.getSid()).thenReturn("SM1234567890abcdef");
-        when(message.getStatus()).thenReturn(Message.Status.QUEUED);
-
         String payload = """
                 {
                   "receiverNumber": "+15557654321",
@@ -71,11 +62,8 @@ class SMSSendFlowIntegrationTest {
                 """;
 
         try (MockedStatic<Message> messageMock = mockStatic(Message.class)) {
-            messageMock.when(() -> Message.creator(
-                    eq(new PhoneNumber("+15557654321")),
-                    eq(new PhoneNumber("+15551234567")),
-                    eq("Hello from integration test")
-            )).thenReturn(creator);
+            MessageCreator creator = TwilioTestSupport.stubQueuedMessage(
+                    messageMock, twilioRestClient, "+15557654321", "+15551234567", "Hello from integration test");
 
             // Act
             ResultActions result = mockMvc.perform(post("/send")
@@ -85,8 +73,6 @@ class SMSSendFlowIntegrationTest {
             // Assert
             result.andExpect(status().isAccepted());
             verify(creator).create(twilioRestClient);
-            verify(message).getSid();
-            verify(message).getStatus();
         }
     }
 

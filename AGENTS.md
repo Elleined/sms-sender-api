@@ -5,7 +5,7 @@ Operational guidance for AI coding agents working in `sms-sender-api`.
 ## Stack & Commands
 
 - **Java:** 25 (Gradle toolchain, Eclipse Temurin, virtual threads enabled)
-- **Spring Boot:** 4.2.0 (`webmvc`, `validation`, `actuator`, Springdoc OpenAPI `3.3.0`)
+- **Spring Boot:** 4.2.1 (`webmvc`, `validation`, `actuator`, Springdoc OpenAPI `3.3.0`)
 - **Build tool:** Gradle 9.9.4 (Groovy DSL)
 - **Messaging:** Twilio Java SDK `10.9.2`
 - **Static analysis:** Error Prone `4.4.0` (`error_prone_core:2.54.0`) + NullAway `0.14.4` (`JSpecifyMode=true`, `CheckSeverity.ERROR` on `com.elleined`, disabled on test tasks)
@@ -36,9 +36,7 @@ Note: On Windows, `JAVA_HOME` must point to the JDK 25 root directory (not `\bin
 - Tests use JUnit Platform (`useJUnitPlatform()`). Mock Twilio SDK calls rather than sending real SMS in unit/integration tests.
 - NullAway is disabled for test compilation tasks.
 - Companion skills live under `.agents/skills/`:
-  - `code-review-improvements`
   - `java-junit`
   - `java-springboot`
-  - `java-typescript-tests`
   - `spring-boot-testing`
   - `springboot-security`

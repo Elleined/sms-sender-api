@@ -1,4 +1,4 @@
-package com.elleined.smssenderapi;
+package com.elleined.smssenderapi.config;
 
 import com.twilio.http.TwilioRestClient;
 import org.springframework.beans.factory.annotation.Value;

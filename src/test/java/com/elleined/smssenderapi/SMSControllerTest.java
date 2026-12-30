@@ -22,7 +22,7 @@ class SMSControllerTest {
     private SMSService smsService;
 
     @Test
-    void messageReturnsOkAndDelegatesToServiceWhenRequestIsValid() throws Exception {
+    void messageReturnsAcceptedAndDelegatesToServiceWhenRequestIsValid() throws Exception {
         SMSRequest expected = new SMSRequest("+15551234567", "Hello");
 
         mockMvc.perform(post("/send")
@@ -131,6 +131,47 @@ class SMSControllerTest {
                         .content(blankBodyPayload))
                 .andExpect(status().isBadRequest());
 
+        verifyNoInteractions(smsService);
+    }
+
+    @Test
+    void messageReturnsBadRequestWhenBodyExceedsMaxLength() throws Exception {
+        // Arrange
+        String oversizedBody = "a".repeat(1601);
+        String payload = """
+                {
+                  "receiverNumber": "+15551234567",
+                  "body": "%s"
+                }
+                """.formatted(oversizedBody);
+
+        // Act
+        var result = mockMvc.perform(post("/send")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(payload));
+
+        // Assert
+        result.andExpect(status().isBadRequest());
+        verifyNoInteractions(smsService);
+    }
+
+    @Test
+    void messageReturnsBadRequestWhenReceiverNumberIsBlank() throws Exception {
+        // Arrange
+        String payload = """
+                {
+                  "receiverNumber": "   ",
+                  "body": "Hello"
+                }
+                """;
+
+        // Act
+        var result = mockMvc.perform(post("/send")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(payload));
+
+        // Assert
+        result.andExpect(status().isBadRequest());
         verifyNoInteractions(smsService);
     }
 }

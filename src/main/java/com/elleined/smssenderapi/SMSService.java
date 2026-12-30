@@ -32,6 +32,8 @@ public class SMSService {
         } catch (ApiException ex) {
             log.error("Failed to send SMS via Twilio (code={}, status={}): {}",
                     ex.getCode(), ex.getStatusCode(), ex.getMessage(), ex);
+        } catch (RuntimeException ex) {
+            log.error("Unexpected error while sending SMS via Twilio", ex);
         }
     }
 }

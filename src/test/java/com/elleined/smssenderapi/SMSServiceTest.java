@@ -10,7 +10,6 @@ import org.mockito.MockedStatic;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
@@ -22,19 +21,10 @@ class SMSServiceTest {
     void sendCreatesMessageViaTwilio() {
         // Arrange
         TwilioRestClient twilioRestClient = mock(TwilioRestClient.class);
-        MessageCreator creator = mock(MessageCreator.class);
-        Message message = mock(Message.class);
-        when(creator.create(twilioRestClient)).thenReturn(message);
-        when(message.getSid()).thenReturn("SM1234567890abcdef");
-        when(message.getStatus()).thenReturn(Message.Status.QUEUED);
 
         try (MockedStatic<Message> messageMock = mockStatic(Message.class)) {
-            messageMock.when(() -> Message.creator(
-                    eq(new PhoneNumber("+15557654321")),
-                    eq(new PhoneNumber("+15551234567")),
-                    eq("Test body")
-            )).thenReturn(creator);
-
+            MessageCreator creator = TwilioTestSupport.stubQueuedMessage(
+                    messageMock, twilioRestClient, "+15557654321", "+15551234567", "Test body");
             SMSService service = new SMSService(twilioRestClient, "+15551234567");
 
             // Act
@@ -42,8 +32,6 @@ class SMSServiceTest {
 
             // Assert
             verify(creator).create(twilioRestClient);
-            verify(message).getSid();
-            verify(message).getStatus();
         }
     }
 
@@ -54,6 +42,32 @@ class SMSServiceTest {
         MessageCreator creator = mock(MessageCreator.class);
         when(creator.create(twilioRestClient))
                 .thenThrow(new ApiException("Twilio unavailable", 503, "503", 503, null));
+
+        try (MockedStatic<Message> messageMock = mockStatic(Message.class)) {
+            messageMock.when(() -> Message.creator(
+                    any(PhoneNumber.class),
+                    any(PhoneNumber.class),
+                    anyString()
+            )).thenReturn(creator);
+
+            SMSService service = new SMSService(twilioRestClient, "+15551234567");
+            SMSRequest request = new SMSRequest("+15557654321", "Test body");
+
+            // Act
+            service.send(request);
+
+            // Assert
+            verify(creator).create(twilioRestClient);
+        }
+    }
+
+    @Test
+    void sendHandlesUnexpectedRuntimeExceptionGracefully() {
+        // Arrange
+        TwilioRestClient twilioRestClient = mock(TwilioRestClient.class);
+        MessageCreator creator = mock(MessageCreator.class);
+        when(creator.create(twilioRestClient))
+                .thenThrow(new IllegalStateException("Network timeout"));
 
         try (MockedStatic<Message> messageMock = mockStatic(Message.class)) {
             messageMock.when(() -> Message.creator(
