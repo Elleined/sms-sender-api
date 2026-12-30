@@ -11,7 +11,7 @@ public class CORSConfig implements WebMvcConfigurer {
 
     private final String[] allowedOrigins;
 
-    public CORSConfig(@Value("#{'${allowed-origins}'.split(',')}") String[] allowedOrigins) {
+    public CORSConfig(@Value("${allowed-origins}") String[] allowedOrigins) {
         this.allowedOrigins = allowedOrigins;
     }
 

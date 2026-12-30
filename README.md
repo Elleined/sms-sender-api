@@ -7,7 +7,7 @@ A lightweight **Java 25** / **Spring Boot 4.2** REST API for sending SMS message
 - **Runtime:** Java 25 (Eclipse Temurin, Virtual Threads enabled)
 - **Framework:** Spring Boot 4.2.0 (`spring-boot-starter-webmvc`, `spring-boot-starter-validation`, `spring-boot-starter-actuator`)
 - **Build Tool:** Gradle 9.9.4 (Groovy DSL, via `./gradlew`)
-- **Messaging SDK:** Twilio Java SDK 10.4.1
+- **Messaging SDK:** Twilio Java SDK 10.9.2
 - **API Docs:** Springdoc OpenAPI Starter WebMVC UI 3.3.0
 - **Static Analysis:** Error Prone 4.4.0 (`error_prone_core` 2.54.0) + NullAway 0.14.4 (JSpecify mode)
 - **Containerization:** Docker & Docker Compose
@@ -37,12 +37,21 @@ sms-sender-api/
 │       ├── .env.example        # Production environment template (.env is gitignored)
 │       └── docker-compose.yml  # Hardened production Docker Compose stack
 ├── src/
-│   └── main/
+│   ├── main/
+│   │   ├── java/com/elleined/smssenderapi/
+│   │   │   ├── CORSConfig.java
+│   │   │   ├── SMSSenderAPIApplication.java
+│   │   │   ├── SMSController.java
+│   │   │   ├── SMSRequest.java
+│   │   │   ├── SMSService.java
+│   │   │   └── TwilioConfig.java
+│   │   └── resources/
+│   │       └── application.properties
+│   └── test/
 │       ├── java/com/elleined/smssenderapi/
-│       │   ├── SMSSenderAPIApplication.java
-│       │   ├── SMSController.java
-│       │   ├── SMSRequest.java
-│       │   └── SMSService.java
+│       │   ├── SMSControllerTest.java
+│       │   ├── SMSSendFlowIntegrationTest.java
+│       │   └── SMSServiceTest.java
 │       └── resources/
 │           └── application.properties
 ├── build.gradle
@@ -62,6 +71,7 @@ sms-sender-api/
 | --- | --- | --- | --- | --- |
 | `PORT` | HTTP server port | `8090` | `8091` | Yes (prod) |
 | `LOG_LEVEL` | Log level for `com.elleined.smssenderapi` | `DEBUG` | `INFO` | No |
+| `ALLOWED_ORIGINS` | Comma-separated CORS origins (no spaces) | `http://localhost:3000,...` | `https://your-frontend.example.com` | Yes (prod) |
 | `TWILIO_ID` | Twilio Account SID | — | `<your-twilio-account-sid>` | Yes |
 | `TWILIO_AUTH_TOKEN` | Twilio Auth Token | — | `<your-twilio-auth-token>` | Yes |
 | `TWILIO_NUMBER` | Twilio sender phone number (E.164 format) | — | `<your-twilio-phone-number>` | Yes |

@@ -7,8 +7,8 @@
 ## Core Flow & Endpoints
 
 - **Base context path:** `/api/v2/ssa`
-- **`POST /api/v2/ssa/send`** — Accepts a validated `SMSRequest` JSON payload (`receiverNumber`, `body`), delegates to `SMSService.send(...)`, calls Twilio `Message.creator(...)`, logs the delivery status, and returns a confirmation string.
-- **`GET /api/v2/ssa/actuator/health`** — Exposed health check (with full details) used by Docker Compose and uptime monitoring.
+- **`POST /api/v2/ssa/send`** — Accepts a validated `SMSRequest` JSON payload (E.164 `receiverNumber`, non-blank `body`), delegates to async `SMSService.send(...)` using an injected `TwilioRestClient` to send via Twilio and log the message SID and status (without logging raw phone numbers), and returns HTTP `202 Accepted`.
+- **`GET /api/v2/ssa/actuator/health`** — Exposed health check (`show-details` defaults to `never` via `HEALTH_SHOW_DETAILS`) used by Docker Compose and uptime monitoring.
 - **`GET /api/v2/ssa/actuator/info`** — Read-only application info endpoint.
 
 ## Key Design Decisions
@@ -17,6 +17,7 @@
 - **Virtual threads:** Enabled via `spring.threads.virtual.enabled=true` to avoid blocking platform threads on outbound Twilio HTTP calls.
 - **Compile-time null safety:** Enforced with Error Prone + NullAway in JSpecify mode (`CheckSeverity.ERROR`) across `com.elleined`.
 - **Hardened container runtime:** Production Docker Compose runs non-root with a read-only root filesystem, dropped Linux capabilities, `no-new-privileges`, `/tmp` tmpfs, resource limits, and JSON log rotation.
+- **Network-level auth:** Because this service has no authentication layer of its own, protect `POST /api/v2/ssa/send` with an API gateway, reverse-proxy auth, rate limiting, or private network isolation in production.
 
 ## Operations Snapshot
 
